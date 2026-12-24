@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Mapping Light//FR
+BEGIN:VEVENT
+UID:mapping-light-2027@mappinglight.github.io
+DTSTAMP:20261224T180000Z
+DTSTART;VALUE=DATE:20270211
+DTEND;VALUE=DATE:20270221
+SUMMARY:Mapping Light
+LOCATION:Musée National du Bardo\, 3 rue Franklin Roosevelt\, Alger
+DESCRIPTION:Dix soirs de lumière\, après le ftour.
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

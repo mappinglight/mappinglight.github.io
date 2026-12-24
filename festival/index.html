@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mapping Light · Musée National du Bardo, Alger · 11–20 février 2027</title>
+<meta name="description" content="Pendant dix soirs de Ramadan, la façade du Musée du Bardo d’Alger devient une œuvre de lumière. Du 11 au 20 février 2027.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mapping Light · النور مور لفطور">
+<meta property="og:description" content="Dix soirs de lumière au Musée National du Bardo, Alger. Du 11 au 20 février 2027.">
+<meta property="og:image" content="https://mappinglight.github.io/festival/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#040406">
+<link rel="icon" href="symbole.png">
+<link rel="preload" href="unb.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="jom.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Festival","name":"Mapping Light","startDate":"2027-02-11","endDate":"2027-02-20","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Museum","name":"Musée National du Bardo","address":{"@type":"PostalAddress","streetAddress":"3, rue Franklin Roosevelt","addressLocality":"Alger","addressCountry":"DZ"}},"organizer":{"@type":"Organization","name":"AVEE Studio","url":"https://www.avee.studio"},"description":"Dix soirs de projections lumineuses sur la façade du Musée National du Bardo."}</script>
+</head>
+<body>
+<a class="skip" href="#festival" data-ar="انتقل إلى المحتوى">Aller au contenu</a>
+
+<header class="hero" id="haut">
+  <canvas id="nuit" aria-hidden="true"></canvas>
+  <div class="venue"><span lang="fr" dir="ltr">Musée National du Bardo, Alger</span><span lang="ar" dir="rtl" class="k">متحف باردو الوطني، الجزائر</span></div>
+  <h1 class="slogan" lang="ar" dir="rtl"><span id="slog">النور مور لفطور</span></h1>
+  <div class="base"><img src="logo.png" width="900" height="763" alt="Mapping Light"><p><span lang="ar" dir="rtl" class="k">من 11 إلى 20 فيفري 2027</span><span lang="fr" dir="ltr">11–20 février 2027</span></p></div>
+</header>
+
+<nav id="nav" aria-label="Navigation principale">
+  <a href="#haut" class="sy"><img src="symbole.png" width="420" height="280" alt="Retour en haut"></a>
+  <a href="#soirs" data-ar="السهرات">Les soirs</a>
+  <a href="#venir" data-ar="الوصول">Venir</a>
+  <a href="#jouer" data-ar="العب">Jouer</a>
+  <button id="lang" lang="ar" type="button">عربي</button>
+</nav>
+
+<main>
+<section class="say" id="festival">
+  <h2 class="xl" data-ar="عشر سهرات، يطفئ الباردو أنواره.<br>ثم تضيء جدرانه.">Dix soirs de suite, le Bardo s’éteint. Puis ses murs s’allument.</h2>
+  <p data-ar="بعد الفطور، تغطي الأعمال الضوئية واجهات القصر وأفنيته. نأتي مع العائلة، نتجوّل، نلعب ونصوّر.">Après le ftour, des œuvres de lumière recouvrent les façades et les cours du palais. On vient en famille, on se promène, on joue, on filme.</p>
+</section>
+
+<section class="duo a">
+  <div class="b" data-img="facade.jpg" data-c="60,120,255" role="img" aria-label="La façade du Bardo recouverte de vagues de lumière bleue"></div>
+  <h2 class="l" data-ar="الواجهة تصبح هي اللوحة">La façade devient l’œuvre</h2>
+</section>
+<section class="duo z">
+  <div class="b" data-img="bassin.jpg" data-c="90,90,255" role="img" aria-label="Un visiteur allongé sur un bassin de lumière bleue"></div>
+  <h2 class="l" data-ar="والجمهور يدخل في الصورة">Le public entre dans l’image</h2>
+</section>
+
+<section class="first">
+  <p class="n" aria-label="24 000"><span id="num" aria-hidden="true">24 000</span></p>
+  <div class="ft"><p class="m" data-ar="زائر في الطبعة الأولى، في فيفري 2026.">visiteurs à la première édition, en février 2026.</p><p data-ar="ودخل الحدث قائمة أكثر عشرة مواضيع رواجًا على تيك توك في الجزائر.">L’événement est entré dans le top 10 des tendances TikTok en Algérie.</p></div>
+  <div class="crowd">
+    <div class="b" data-img="foule2.jpg" data-c="225,215,110" role="img" aria-label="La foule devant une calligraphie arabe projetée sur la façade"></div>
+    <div class="b" data-img="foule1.jpg" data-c="255,195,60" role="img" aria-label="Le public filme la façade illuminée en jaune"></div>
+    <div class="b" data-img="foule3.jpg" data-c="90,190,140" role="img" aria-label="Des visiteurs réunis dans le jardin du musée"></div>
+  </div>
+</section>
+
+<section class="nights" id="soirs">
+  <h2 class="xl" data-ar="عشر ليالٍ من الضوء">Dix nuits de lumière, du jeudi 11 au samedi 20 février</h2>
+  <ol id="ten"></ol>
+  <div class="ft"><p class="m" id="count" aria-live="off"></p>
+  <p><span data-ar="سنكشف البرنامج سهرة بسهرة على إنستغرام.">Le programme se dévoile soir par soir sur Instagram.</span><br><a class="t" id="cal" href="mapping-light.ics" download data-ar="أضف الموعد إلى رزنامتك">Ajouter les dates à mon agenda</a></p></div>
+</section>
+
+<section class="four">
+  <h2 class="l" data-ar="سهرة واحدة، أربعة فضاءات">Une soirée, quatre espaces</h2>
+  <div class="g">
+    <figure><div class="b" data-img="facade2.jpg" data-c="210,120,180" role="img" aria-label="Façade couverte de motifs roses"></div><figcaption data-ar="الواجهة">La façade</figcaption></figure>
+    <figure><div class="b" data-img="parcours.jpg" data-c="100,80,255" role="img" aria-label="Une visiteuse au milieu de projections au sol et aux murs"></div><figcaption data-ar="المسار التفاعلي">Le parcours interactif</figcaption></figure>
+    <figure><div class="b" data-img="famille.jpg" data-c="255,60,70" role="img" aria-label="Deux personnes filment un mur de lumière rouge"></div><figcaption data-ar="أنشطة للعائلة">Les activités en famille</figcaption></figure>
+    <figure><div class="b" data-img="lounge.jpg" data-c="230,210,70" role="img" aria-label="Arcades du musée éclairées en jaune et vert"></div><figcaption data-ar="فضاء الاستراحة">Le lounge</figcaption></figure>
+  </div>
+</section>
+
+<section class="come" id="venir">
+  <div class="b" data-img="cour.jpg" data-c="190,205,220" role="img" aria-label="La cour du Bardo vue du ciel : fontaine, damier noir et blanc, plantes"></div>
+  <div>
+    <h2 class="xl" data-ar="قصر من القرن الثامن عشر، في قلب الجزائر">Un palais du XVIIIᵉ siècle, au cœur d’Alger</h2>
+    <address data-ar="المتحف الوطني باردو<br>3، شارع فرانكلين روزفلت، الجزائر">Musée National du Bardo<br>3, rue Franklin Roosevelt, Alger</address>
+    <p data-ar="من 11 إلى 20 فيفري 2027، بعد الفطور.<br>المواقيت والدخول: قريبًا على إنستغرام.">Du 11 au 20 février 2027, après le ftour.<br>Horaires et entrée : bientôt sur Instagram.</p>
+    <p class="ac"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=Mus%C3%A9e+National+du+Bardo+Alger" target="_blank" rel="noopener" data-ar="افتح الخريطة">Ouvrir la carte</a><a class="t" href="https://www.instagram.com/mappingfestivalalgeria/" target="_blank" rel="noopener" dir="ltr">@mappingfestivalalgeria</a></p>
+  </div>
+</section>
+
+<section class="play" id="jouer">
+  <canvas id="jeu" aria-hidden="true"></canvas>
+  <div><h2 class="xl" data-ar="شد الضو">Attrape la lumière</h2>
+  <p data-ar="سلّة، وألوان تتغيّر، وعشر صور من الباردو تفتحها. ريثما نلتقي في فيفري.">Un panier, des couleurs qui changent, dix projections du Bardo à débloquer. En attendant février.</p>
+  <p class="ac"><a class="btn" href="https://mappinglight.github.io/" id="play" data-ar="العب">Jouer</a></p></div>
+</section>
+
+<section class="with">
+  <div class="b" data-img="fleurs.jpg" data-c="120,90,255" role="img" aria-label="Une fleur de lumière projetée sur la façade bleue"></div>
+  <div><h2 class="xl" data-ar="لنضئ الجزائر معًا">Allumons Alger ensemble</h2>
+  <p data-ar="علامات، مؤسسات، فنانون: الطبعة الثانية تُحضَّر الآن.">Marques, institutions, artistes : la deuxième édition se prépare maintenant.</p>
+  <p class="ac"><a class="btn" href="mailto:contact@avee.studio?subject=Mapping%20Light%202027" data-ar="راسلنا">Nous écrire</a><a class="t" href="mailto:contact@avee.studio" dir="ltr">contact@avee.studio</a></p></div>
+</section>
+</main>
+
+<footer>
+  <img src="logo.png" width="900" height="763" alt="Mapping Light" loading="lazy">
+  <p data-ar="تحت رعاية وزارة الثقافة والفنون">Sous l’égide du Ministère de la Culture et des Arts</p>
+  <a href="https://www.avee.studio" target="_blank" rel="noopener"><span data-ar="إنتاج">Une production</span> <img src="avee.png" width="286" height="200" alt="AVEE Studio" loading="lazy"></a>
+</footer>
+<script src="site.js?v=1"></script>
+</body>
+</html>
