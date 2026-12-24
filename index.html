@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Attrape la lumière · Mapping Light</title>
+<meta name="description" content="Attrape la lumière : le jeu de Mapping Light, Musée National du Bardo, 11–20 février 2027.">
+<meta property="og:title" content="Attrape la lumière · Mapping Light">
+<meta property="og:image" content="logo.png">
+<link rel="icon" href="x.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jomhuria&family=Noto+Kufi+Arabic:wght@700&family=Unbounded:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#040406;--ink:#F2F0EB;--dim:rgba(242,240,235,.62);--azur:#3C98FF;--lilas:#A587EC;--rose:#E08AAA;--cuivre:#D67638}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Unbounded,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+.ar{font-family:"Noto Kufi Arabic",sans-serif;font-weight:700;direction:rtl}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:fixed;left:0;right:0;top:0;padding:max(16px,env(safe-area-inset-top)) 20px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;opacity:0;transition:opacity .4s}
+.hud.on{opacity:1}
+.sc{font-size:44px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
+.sc small{display:block;font-size:12px;font-weight:400;color:var(--dim);margin-top:6px}
+.tm{text-align:right;font-size:22px;font-variant-numeric:tabular-nums}
+.tm small{display:block;font-size:12px;color:var(--dim)}
+.bar{position:fixed;left:20px;right:20px;top:max(86px,calc(env(safe-area-inset-top) + 74px));height:3px;border-radius:3px;background:rgba(242,240,235,.12);overflow:hidden;opacity:0;transition:opacity .4s}
+.bar.on{opacity:1}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--azur),var(--lilas),var(--rose),var(--cuivre));transform-origin:left}
+.combo{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.6);font-size:30px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-shadow:0 0 18px rgba(165,135,236,.9)}
+.combo.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.mute{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,240,235,.25);background:rgba(4,4,6,.5);font-size:13px;z-index:5}
+.mute:focus-visible,.btn:focus-visible{outline:2px solid var(--lilas);outline-offset:3px}
+</style>
+<canvas id="c"></canvas>
+<div class="hud" id="hud"><div class="sc"><span id="score">0</span><small>lumières</small></div><div class="tm"><span id="time">30</span><small>secondes</small></div></div>
+<div class="bar" id="bar"><i id="barI"></i></div>
+<div class="combo" id="combo"></div>
+<button class="mute" id="mute" aria-label="Son">♪</button>
+
+<style>
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(28px,env(safe-area-inset-top)) 28px max(28px,env(safe-area-inset-bottom));background:radial-gradient(70% 55% at 50% 42%,rgba(60,50,112,.35),rgba(4,4,6,.78) 70%);transition:opacity .45s;z-index:4}
+.ov.hide{opacity:0;pointer-events:none}
+.logo{width:min(220px,52vw);margin-bottom:26px;filter:drop-shadow(0 0 22px rgba(165,135,236,.45))}
+h1{font-size:clamp(28px,8vw,44px);line-height:1.05;font-weight:400;margin:0}
+.arT{font-family:Jomhuria,serif;font-size:clamp(64px,19vw,96px);line-height:.8;margin:6px 0 18px;direction:rtl}
+.how{max-width:340px;font-size:14px;color:var(--dim);margin:0 0 30px}
+.how b{color:var(--ink);font-weight:400}
+.btn{min-width:200px;height:56px;padding:0 30px;border-radius:30px;border:0;background:var(--ink);color:#040406;font-size:16px;box-shadow:0 0 40px rgba(165,135,236,.55);margin:6px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(242,240,235,.35);box-shadow:none}
+.info{position:absolute;left:64px;right:64px;bottom:max(22px,env(safe-area-inset-bottom));font-size:12px;color:var(--dim);line-height:1.7}
+.info .ar{font-size:12px}
+.big{font-size:clamp(84px,26vw,130px);line-height:1;font-weight:500;margin:4px 0 2px;background:linear-gradient(100deg,var(--azur),var(--lilas) 40%,var(--rose) 70%,var(--cuivre));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rank{font-size:20px;margin:0 0 4px}
+.best{font-size:13px;color:var(--dim);margin:0 0 24px}
+.tip{font-size:13px;color:var(--dim);margin:18px 0 0;max-width:320px}
+.ig{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(242,240,235,.35)}
+.cnt{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;pointer-events:none;z-index:3;opacity:0}
+.cnt.on{opacity:1}
+</style>
+<section class="ov" id="start">
+  <img class="logo" src="logo.png" alt="Mapping Light">
+  <h1>Attrape la lumière</h1>
+  <div class="arT">شد الضو</div>
+  <p class="how">Touche les bulles de lumière avant qu’elles s’envolent. <b>30 secondes.</b><br>Enchaîne vite pour les combos, la bulle <b>X</b> vaut +5, évite les bulles éteintes.</p>
+  <button class="btn" id="play">Jouer</button>
+  <div class="info">Musée National du Bardo, Alger<br><span style="white-space:nowrap">11–20 février 2027</span><div class="ar" dir="rtl">متحف باردو الوطني · من 11 إلى 20 فيفري 2027</div></div>
+</section>
+<section class="ov hide" id="end">
+  <img class="logo" src="logo.png" alt="Mapping Light" style="width:min(130px,34vw);margin-bottom:18px">
+  <p class="rank" id="rank"></p>
+  <div class="big" id="final">0</div>
+  <p class="best" id="best"></p>
+  <button class="btn" id="again">Rejouer</button>
+  <button class="btn ghost" id="copy">Copier mon score</button>
+  <p class="tip">Fais une capture et mets-la en story avec <a class="ig" href="https://www.instagram.com/mappingfestivalalgeria/" target="_blank" rel="noopener">@mappingfestivalalgeria</a></p>
+  <div class="info">Musée National du Bardo, Alger<br><span style="white-space:nowrap">11–20 février 2027</span><div class="ar" dir="rtl">متحف باردو الوطني · من 11 إلى 20 فيفري 2027</div></div>
+</section>
+<div class="cnt" id="cnt"></div>
+
+<script>
+{
+const IM = [
+ ['p00','#D67638'],['p01','#3C98FF'],['p02','#7A92FF'],['p03','#D67638'],['p04','#A587EC'],['p05','#7A92FF'],['p06','#3C98FF'],
+ ['p07','#D67638'],['p08','#A587EC'],['p09','#E4684C'],['p10','#E08AAA'],['p11','#E08AAA'],['p12','#E4684C'],['p13','#A587EC']];
+const PAL = ['#3C98FF','#7A92FF','#A587EC','#E08AAA','#E4684C','#D67638','#F6F5F7'];
+const GAME = 30;
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+let W = 0, H = 0, DPR = 1, U = 1;
+function size() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight; U = Math.min(W, H * 0.62) / 400;
+  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+size(); addEventListener('resize', size);
+
+// sprites: photo inside a circle, shaded like a glass bubble
+const S = 256, sprites = [];
+function makeSprite(img) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, 7); g.clip();
+  const k = Math.max(S / img.width, S / img.height);
+  g.drawImage(img, (S - img.width * k) / 2, (S - img.height * k) / 2, img.width * k, img.height * k);
+  let r = g.createRadialGradient(S / 2, S / 2, S * .25, S / 2, S / 2, S / 2);
+  r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = r; g.fillRect(0, 0, S, S);
+  r = g.createRadialGradient(S * .34, S * .28, 0, S * .34, S * .28, S * .32);
+  r.addColorStop(0, 'rgba(255,255,255,.38)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, S, S);
+  return c;
+}
+let xSprite = null, offSprite = null;
+function makeX(img) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, 7); g.clip();
+  const r = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  r.addColorStop(0, '#2a2552'); r.addColorStop(1, '#07060c'); g.fillStyle = r; g.fillRect(0, 0, S, S);
+  const k = S * .78 / img.width; g.drawImage(img, S * .11, S / 2 - img.height * k / 2, img.width * k, img.height * k);
+  return c;
+}
+function makeOff() {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, 7); g.clip(); g.fillStyle = '#0b0b10'; g.fillRect(0, 0, S, S);
+  g.fillStyle = 'rgba(242,240,235,.10)';
+  for (let y = 8; y < S; y += 16) for (let x = 8; x < S; x += 16) { g.beginPath(); g.arc(x, y, 2.4, 0, 7); g.fill(); }
+  return c;
+}
+offSprite = makeOff();
+IM.forEach(([f, col], i) => { const im = new Image(); im.onload = () => { sprites[i] = { c: makeSprite(im), col }; }; im.src = '' + f + '.jpg'; });
+{ const im = new Image(); im.onload = () => { xSprite = makeX(im); }; im.src = 'x.png'; }
+
+// sound
+let AC = null, muted = false;
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+function tone(f, d, type = 'sine', v = .22, slide = 0) {
+  if (muted || !AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+}
+const popS = c => { const f = 440 * Math.pow(2, Math.min(c, 14) / 12); tone(f, .16, 'sine', .25, 1.6); tone(f * 2, .08, 'triangle', .07); };
+const goldS = () => [0, 4, 7, 12].forEach((s, i) => setTimeout(() => tone(660 * Math.pow(2, s / 12), .22, 'sine', .18), i * 55));
+const badS = () => tone(130, .3, 'sawtooth', .12, .6);
+$('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? '×' : '♪'; ac(); };
+
+// state
+let bubbles = [], parts = [], waves = [], floats = [], stars = [];
+let mode = 'idle', t0 = 0, left = GAME, score = 0, best = 0, combo = 0, lastPop = -9, spawnT = 0, shake = 0, comboT = 0;
+try { best = +localStorage.getItem('ml_best') || 0; } catch (e) {}
+for (let i = 0; i < 70; i++) stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + .3, c: PAL[i % 7], p: Math.random() * 6 });
+
+function spawn(prog, idle) {
+  const roll = Math.random();
+  let kind = 'p';
+  if (!idle && roll < .075) kind = 'x';
+  else if (!idle && prog > .2 && roll < .075 + .05 + prog * .1) kind = 'off';
+  const r = (kind === 'x' ? 34 : 40 + Math.random() * 30) * U;
+  const sp = (idle ? 38 : 70 + prog * 120) * U * (kind === 'x' ? 1.45 : 1) * (.8 + Math.random() * .4);
+  const ready = sprites.filter(Boolean);
+  if (kind === 'p' && !ready.length) return;
+  const s = kind === 'p' ? ready[(Math.random() * ready.length) | 0] : null;
+  bubbles.push({ kind, x: r + Math.random() * (W - 2 * r), y: H + r + 10, r, vy: -sp, sway: (Math.random() * 2 - 1) * 30 * U,
+    ph: Math.random() * 6, w: 1.6 + Math.random(), s, col: kind === 'x' ? '#F6F5F7' : kind === 'off' ? '#3a3a44' : s.col, born: 0, idle });
+}
+
+function burst(b, n, gold) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = (120 + Math.random() * 320) * U;
+    parts.push({ x: b.x + Math.cos(a) * b.r * .5, y: b.y + Math.sin(a) * b.r * .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+      r: (1.6 + Math.random() * 3.6) * U, c: Math.random() < .45 ? b.col : PAL[(Math.random() * (gold ? 7 : 6)) | 0], l: 1, d: .6 + Math.random() * .5 });
+  }
+  waves.push({ x: b.x, y: b.y, r: b.r, c: b.col, l: 1 });
+}
+
+function hit(px, py) {
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i]; if (b.idle) continue;
+    if ((px - b.x) ** 2 + (py - b.y) ** 2 < (b.r * 1.15) ** 2) {
+      bubbles.splice(i, 1); const now = performance.now() / 1000;
+      if (b.kind === 'off') {
+        score = Math.max(0, score - 3); combo = 0; shake = .35; badS(); burst(b, 14, false);
+        floats.push({ x: b.x, y: b.y, t: '−3', c: '#8a8a96', l: 1 }); try { navigator.vibrate?.([30, 40, 30]); } catch (e) {}
+      } else {
+        combo = now - lastPop < .75 ? combo + 1 : 1; lastPop = now;
+        const mult = combo >= 10 ? 3 : combo >= 5 ? 2 : 1;
+        const pts = (b.kind === 'x' ? 5 : 1) * mult; score += pts;
+        b.kind === 'x' ? goldS() : popS(combo); burst(b, b.kind === 'x' ? 46 : 26, b.kind === 'x');
+        floats.push({ x: b.x, y: b.y, t: '+' + pts, c: b.col, l: 1 }); try { navigator.vibrate?.(10); } catch (e) {}
+        if (mult > 1) { $('combo').textContent = 'Combo ×' + mult; $('combo').classList.add('on'); comboT = 1; }
+      }
+      $('score').textContent = score; return;
+    }
+  }
+}
+cv.addEventListener('pointerdown', e => { if (mode === 'play') hit(e.clientX, e.clientY); });
+
+function draw(dt, now) {
+  cx.save();
+  if (shake > 0) { shake -= dt; cx.translate((Math.random() - .5) * 10 * shake, (Math.random() - .5) * 10 * shake); }
+  cx.fillStyle = '#040406'; cx.fillRect(-20, -20, W + 40, H + 40);
+  const g = cx.createRadialGradient(W / 2, H * .45, 0, W / 2, H * .45, Math.max(W, H) * .7);
+  g.addColorStop(0, 'rgba(42,37,80,.55)'); g.addColorStop(1, 'rgba(4,4,6,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  for (const s of stars) { cx.globalAlpha = .25 + .25 * Math.sin(now * 1.3 + s.p); cx.fillStyle = s.c; cx.beginPath(); cx.arc(s.x * W, s.y * H, s.r, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  for (const b of bubbles) {
+    const sq = Math.sin(now * b.w + b.ph) * .055, x = b.x + Math.sin(now * .9 + b.ph) * b.sway * .3;
+    b.dx = x;
+    cx.save(); cx.translate(x, b.y); cx.scale(1 + sq, 1 - sq);
+    const fade = b.idle ? .5 : Math.min(1, b.born * 4);
+    cx.globalAlpha = fade;
+    if (b.kind !== 'off') {
+      const h = cx.createRadialGradient(0, 0, b.r * .7, 0, 0, b.r * 1.9);
+      h.addColorStop(0, hexA(b.col, .45)); h.addColorStop(1, hexA(b.col, 0)); cx.fillStyle = h;
+      cx.beginPath(); cx.arc(0, 0, b.r * 1.9, 0, 7); cx.fill();
+    }
+    const sp = b.kind === 'x' ? xSprite : b.kind === 'off' ? offSprite : b.s.c;
+    if (sp) cx.drawImage(sp, -b.r, -b.r, b.r * 2, b.r * 2);
+    cx.lineWidth = (b.kind === 'x' ? 3 : 2.2) * U;
+    const lg = cx.createLinearGradient(-b.r, -b.r, b.r, b.r);
+    lg.addColorStop(0, b.kind === 'off' ? '#2a2a33' : '#F6F5F7'); lg.addColorStop(.5, b.col); lg.addColorStop(1, b.kind === 'off' ? '#15151b' : hexA(b.col, .6));
+    cx.strokeStyle = lg; cx.beginPath(); cx.arc(0, 0, b.r, 0, 7); cx.stroke();
+    cx.restore();
+  }
+  cx.globalAlpha = 1;
+  for (const w of waves) { cx.globalAlpha = w.l * .8; cx.strokeStyle = w.c; cx.lineWidth = 2 * U * w.l; cx.beginPath(); cx.arc(w.x, w.y, w.r, 0, 7); cx.stroke(); }
+  cx.globalCompositeOperation = 'lighter';
+  for (const p of parts) { cx.globalAlpha = Math.max(0, p.l); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); }
+  cx.globalCompositeOperation = 'source-over';
+  cx.textAlign = 'center'; cx.font = `500 ${22 * U + 6}px Unbounded, sans-serif`;
+  for (const f of floats) { cx.globalAlpha = Math.max(0, f.l); cx.fillStyle = f.c; cx.fillText(f.t, f.x, f.y); }
+  cx.globalAlpha = 1; cx.restore();
+}
+function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+
+let last = performance.now();
+function loop(ts) {
+  const dt = Math.min(.05, (ts - last) / 1000); last = ts; const now = ts / 1000;
+  if (mode === 'play') {
+    left = Math.max(0, GAME - (now - t0)); const prog = 1 - left / GAME;
+    $('time').textContent = Math.ceil(left); $('barI').style.transform = `scaleX(${left / GAME})`;
+    spawnT -= dt; if (spawnT <= 0) { spawn(prog, false); spawnT = .78 - prog * .46; }
+    if (left <= 0) finish();
+  } else if (mode === 'idle' || mode === 'over') {
+    spawnT -= dt; if (spawnT <= 0) { spawn(0, true); spawnT = 1.1; }
+  }
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i]; b.born += dt; b.y += b.vy * dt;
+    if (b.y < -b.r * 2) { bubbles.splice(i, 1); if (!b.idle && b.kind !== 'off' && mode === 'play') combo = 0; }
+  }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .93; p.vy = p.vy * .93 + 30 * U * dt; p.l -= dt / p.d; if (p.l <= 0) parts.splice(i, 1); }
+  for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.r += 260 * U * dt; w.l -= dt * 2.4; if (w.l <= 0) waves.splice(i, 1); }
+  for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.y -= 60 * U * dt; f.l -= dt * 1.4; if (f.l <= 0) floats.splice(i, 1); }
+  if (comboT > 0) { comboT -= dt * 1.6; if (comboT <= 0) $('combo').classList.remove('on'); }
+  draw(dt, now);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function begin() {
+  ac(); $('start').classList.add('hide'); $('end').classList.add('hide');
+  bubbles = bubbles.filter(b => false); score = 0; combo = 0; $('score').textContent = 0; $('time').textContent = GAME; $('barI').style.transform = 'scaleX(1)';
+  mode = 'count'; const c = $('cnt'); let n = 3;
+  const step = () => {
+    if (n === 0) { c.classList.remove('on'); mode = 'play'; t0 = performance.now() / 1000; spawnT = 0; $('hud').classList.add('on'); $('bar').classList.add('on'); return; }
+    c.textContent = n; c.classList.add('on'); tone(520 + (3 - n) * 120, .12, 'sine', .15); n--; setTimeout(step, 600);
+  };
+  step();
+}
+const RANKS = [[0, 'Étincelle'], [20, 'Lanterne'], [40, 'Projecteur'], [70, 'Maître de la lumière']];
+function finish() {
+  mode = 'over'; $('hud').classList.remove('on'); $('bar').classList.remove('on');
+  for (const b of bubbles) { burst(b, 10, false); } bubbles = [];
+  const isBest = score > best; if (isBest) { best = score; try { localStorage.setItem('ml_best', best); } catch (e) {} }
+  $('final').textContent = score;
+  $('rank').textContent = RANKS.filter(r => score >= r[0]).pop()[1];
+  $('best').textContent = isBest && score > 0 ? 'Nouveau record !' : 'Ton record : ' + best;
+  goldS(); setTimeout(() => $('end').classList.remove('hide'), 500);
+}
+$('play').onclick = begin; $('again').onclick = begin;
+$('copy').onclick = async () => {
+  const txt = `J’ai attrapé ${score} lumières sur Mapping Light ✨ Et toi ? Musée du Bardo, 11–20 février 2027`;
+  try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'Copié ✓'; } catch (e) { $('copy').textContent = 'Fais une capture 📸'; }
+  setTimeout(() => $('copy').textContent = 'Copier mon score', 2000);
+};
+let hidAt = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = performance.now() / 1000; else if (mode === 'play' && hidAt) t0 += performance.now() / 1000 - hidAt; });
+}
+</script>
+</body>
+</html>
