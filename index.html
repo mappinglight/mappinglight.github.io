@@ -28,9 +28,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lives i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:6px;background:#F6F5F7;box-shadow:0 0 10px rgba(246,245,247,.8);transition:.3s}
 .lives i.off{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(242,240,235,.3)}
 .mute{position:fixed;right:14px;bottom:max(12px,env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,240,235,.22);background:rgba(4,4,6,.5);font-size:14px;z-index:6;padding:0}
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom));background:radial-gradient(75% 60% at 50% 42%,rgba(18,15,36,.8),rgba(4,4,6,.93) 75%);transition:opacity .35s;z-index:5}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom));background:radial-gradient(75% 60% at 50% 42%,rgba(18,15,36,.8),rgba(4,4,6,.93) 75%);transition:opacity .35s;z-index:5}
 .ov.hide{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
 .ov>*{flex:none}
+.ov::before,.ov::after{content:'';margin:auto}
 .logo{width:min(150px,36vw)}
 h1{font-size:clamp(25px,7.6vw,42px);line-height:1.05;font-weight:400;margin:14px 0 0}
 .arT{font-family:Jomhuria,serif;font-size:clamp(58px,17vw,92px);line-height:.8;margin:8px 0 14px;direction:rtl;white-space:nowrap}
@@ -46,6 +47,14 @@ h1{font-size:clamp(25px,7.6vw,42px);line-height:1.05;font-weight:400;margin:14px
 .col i.got{background-size:cover;background-position:center;box-shadow:inset 0 0 0 1.5px rgba(246,245,247,.75)}
 .col i.new{animation:pop .6s .5s both;box-shadow:0 0 0 2px #FFC25C,0 0 18px rgba(255,194,92,.7)}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:none}}
+.col.mini{grid-template-columns:repeat(10,26px);gap:5px;margin:12px 0 6px}.col.mini i{width:26px;height:26px}
+.sk{display:flex;gap:6px;margin:12px 0 0}
+.sk button{position:relative;width:54px;height:54px;padding:0;border:0;border-radius:16px;background:rgba(242,240,235,.05)}
+.sk canvas{width:54px;height:54px;display:block}
+.sk .sel{box-shadow:inset 0 0 0 1.5px #F2F0EB;background:rgba(242,240,235,.12)}
+.sk .lock canvas{opacity:.45}.sk .lock span{position:absolute;left:0;right:0;bottom:3px;font-size:10px;color:var(--dim)}
+.mis{font-size:12px;margin:12px 0 0;max-width:320px;color:#FFD27A}.mis.ok{color:var(--dim)}
+.lights{font-size:13px;margin:14px 0 0;max-width:320px}
 .sm{font-size:12px;color:var(--dim);margin:0}
 .info{font-size:11px;color:var(--dim);line-height:1.7;margin-top:14px}
 .big{white-space:nowrap;font-size:clamp(48px,min(16vw,13vh),104px);line-height:1.05;font-weight:500;font-variant-numeric:tabular-nums;background:linear-gradient(100deg,#3C98FF,#A587EC 40%,#E08AAA 70%,#D67638);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -53,7 +62,7 @@ h1{font-size:clamp(25px,7.6vw,42px);line-height:1.05;font-weight:400;margin:14px
 .goal{font-size:13px;color:#FFD27A;margin:2px 0 4px;max-width:320px}
 .pic{position:fixed;inset:0;z-index:9;background:rgba(4,4,6,.95);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
 .pic img{max-height:72vh;max-width:80vw;border-radius:16px;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
-@media (max-height:640px){.logo{width:96px}.arT{font-size:56px;margin:4px 0 8px}.how{margin-bottom:10px;font-size:12px}.btn{height:48px}.col{grid-template-columns:repeat(10,26px);gap:5px;margin-top:10px}.col i{width:26px;height:26px}.info{margin-top:8px}}
+@media (max-height:640px){.logo{width:96px}.arT{font-size:56px;margin:4px 0 8px}.how{margin-bottom:10px;font-size:12px}.btn{height:48px}.col{grid-template-columns:repeat(10,26px);gap:5px;margin-top:10px}.col i{width:26px;height:26px}.sk button,.sk canvas{width:46px;height:46px}.info{margin-top:8px;padding:0 44px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -67,9 +76,11 @@ h1{font-size:clamp(25px,7.6vw,42px);line-height:1.05;font-weight:400;margin:14px
   <h1>Attrape la lumière</h1>
   <div class="arT">شد الضو</div>
   <p class="duel" id="duel" hidden></p>
-  <p class="how">Glisse ton panier et attrape <b>seulement les lumières de sa couleur</b>. Attention : <b>le panier change de couleur</b>, de plus en plus vite.</p>
+  <p class="how">Attrape <b>seulement les lumières de la couleur de ton panier</b>. Il change de couleur, de plus en plus vite.</p>
   <button class="btn" id="play">Jouer</button>
-  <div class="col" id="col0"></div>
+  <p class="mis" id="mis0"></p>
+  <div class="sk" id="sk0"></div>
+  <div class="col mini" id="col0"></div>
   <p class="sm" id="colT0"></p>
   <div class="info">Musée National du Bardo, Alger · <span style="white-space:nowrap">11–20 février 2027</span><div class="ar">متحف باردو الوطني · من 11 إلى 20 فيفري 2027</div></div>
 </section>
@@ -81,12 +92,15 @@ h1{font-size:clamp(25px,7.6vw,42px);line-height:1.05;font-weight:400;margin:14px
   <p class="goal" id="goal"></p>
   <button class="btn" id="again">Rejouer</button>
   <button class="btn ghost" id="share">Défier un ami</button>
+  <p class="lights" id="lights"></p>
+  <div class="sk" id="sk1"></div>
   <div class="col" id="col1"></div>
   <p class="sm" id="colT1"></p>
+  <p class="mis" id="mis1"></p>
   <div class="info">Musée National du Bardo, Alger · <span style="white-space:nowrap">11–20 février 2027</span><div class="ar">متحف باردو الوطني · من 11 إلى 20 فيفري 2027</div></div>
 </section>
 <div class="pic" id="pic"><img id="picI" alt="Mon score"><p class="sm" id="picT"></p><button class="btn ghost" id="picX">Fermer</button></div>
 
-<script src="game.js"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>
